@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model School {
+  id        String   @id @default(uuid())
+  name      String
+  location  String?
+  createdAt DateTime @default(now())
+
+  users      User[]
+  resources  Resource[]
+  categories Category[]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role
+  schoolId  String
+  createdAt DateTime @default(now())
+
+  school    School     @relation(fields: [schoolId], references: [id])
+  resources Resource[] @relation("UploadedResources")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  schoolId  String
+  createdAt DateTime @default(now())
+
+  school    School     @relation(fields: [schoolId], references: [id])
+  resources Resource[]
+}
+
+model Resource {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  fileUrl     String
+  categoryId  String
+  schoolId    String
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+
+  category Category @relation(fields: [categoryId], references: [id])
+  school   School   @relation(fields: [schoolId], references: [id])
+  uploader User     @relation("UploadedResources", fields: [uploadedBy], references: [id])
+  quizzes  Quiz[]
+}
+
+model Quiz {
+  id         String   @id @default(uuid())
+  title      String
+  resourceId String? // scalar foreign key
+  createdAt  DateTime @default(now())
+
+  resource Resource? @relation(fields: [resourceId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
